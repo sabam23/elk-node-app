@@ -1,0 +1,32 @@
+-- App role
+CREATE ROLE app WITH LOGIN PASSWORD 'app_pw';
+GRANT CONNECT, CREATE ON DATABASE appdb TO app;
+
+\c appdb
+CREATE SCHEMA IF NOT EXISTS app AUTHORIZATION app;
+
+CREATE TABLE IF NOT EXISTS app.items (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  completed BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS app.request_logs (
+  id BIGSERIAL PRIMARY KEY,
+  method TEXT NOT NULL,
+  path TEXT NOT NULL,
+  status INT NOT NULL,
+  duration_ms INT NOT NULL,
+  ip TEXT,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE app.items OWNER TO app;
+ALTER TABLE app.request_logs OWNER TO app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON app.items TO app;
+GRANT SELECT, INSERT ON app.request_logs TO app;
+GRANT USAGE, SELECT ON SEQUENCE app.items_id_seq TO app;
+GRANT USAGE, SELECT ON SEQUENCE app.request_logs_id_seq TO app;
+
